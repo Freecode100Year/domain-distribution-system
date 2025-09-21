@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>域名分发系统 - 邮箱验证</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.2.31/dist/vue.global.prod.js"></script>
+</head>
+<body>
+    <div id="verify-email">
+        <header>
+            <div class="container">
+                <div class="logo">
+                    <h1>域名分发系统</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html">首页</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <section class="verify-email">
+            <div class="container">
+                <div class="dashboard-card">
+                    <h2>设置您的密码</h2>
+                    <p v-if="!verified && !error">请设置您的账户密码以完成注册。</p>
+                    <p v-if="error" class="error-message">{{ error }}</p>
+                    <p v-if="verified" class="success-message">{{ successMessage }}</p>
+                    
+                    <form v-if="!verified && !error" @submit.prevent="verifyEmail">
+                        <div class="form-group">
+                            <label for="password">密码</label>
+                            <input type="password" id="password" v-model="password" required minlength="8">
+                            <small>密码长度至少为8个字符</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">确认密码</label>
+                            <input type="password" id="confirmPassword" v-model="confirmPassword" required>
+                            <small v-if="passwordMismatch" class="error-message">两次输入的密码不一致</small>
+                        </div>
+                        <button type="submit" class="btn-primary" :disabled="isSubmitting">
+                            {{ isSubmitting ? '处理中...' : '确认' }}
+                        </button>
+                    </form>
+                    
+                    <div v-if="verified" class="text-center" style="margin-top: 2rem;">
+                        <a href="index.html" class="btn-primary">返回首页登录</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="container">
+                <p>&copy; 2023 域名分发系统. 保留所有权利.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        const app = createApp({
+            data() {
+                return {
+                    token: '',
+                    password: '',
+                    confirmPassword: '',
+                    isSubmitting: false,
+                    verified: false,
+                    error: '',
+                    successMessage: '',
+                    passwordMismatch: false
+                };
+            },
+            mounted() {
+                // 从URL获取令牌
+                const urlParams = new URLSearchParams(window.location.search);
+                this.token = urlParams.get('token');
+                
+                if (!this.token) {
+                    this.error = '无效的验证链接，请检查您的邮件或联系管理员。';
+                }
+            },
+            watch: {
+                confirmPassword() {
+                    // 检查密码是否匹配
+                    if (this.password && this.confirmPassword) {
+                        this.passwordMismatch = this.password !== this.confirmPassword;
+                    } else {
+                        this.passwordMismatch = false;
+                    }
+                }
+            },
+            methods: {
+                async verifyEmail() {
+                    if (this.passwordMismatch) {
+                        return;
+                    }
+                    
+                    if (this.password.length < 8) {
+                        this.error = '密码长度至少为8个字符';
+                        return;
+                    }
+                    
+                    this.isSubmitting = true;
+                    
+                    try {
+                        // 发送验证请求
+                        const apiUrl = `/api/verify-email?token=${this.token}&password=${encodeURIComponent(this.password)}`;
+                        const response = await fetch(apiUrl);
+                        const data = await response.json();
+                        
+                        if (response.ok) {
+                            this.verified = true;
+                            this.successMessage = '邮箱验证成功！您现在可以登录您的账户。';
+                            
+                            // 存储用户信息（可选）
+                            if (data.user) {
+                                localStorage.setItem('user', JSON.stringify(data.user));
+                            }
+                        } else {
+                            this.error = data.error || '验证失败，请稍后重试。';
+                        }
+                    } catch (error) {
+                        console.error('验证请求失败:', error);
+                        this.error = '验证请求失败，请检查您的网络连接。';
+                    } finally {
+                        this.isSubmitting = false;
+                    }
+                }
+            }
+        });
+
+        app.mount('#verify-email');
+    </script>
+    
+    <style>
+        .verify-email {
+            padding: 4rem 0;
+            min-height: calc(100vh - 200px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .error-message {
+            color: var(--error-color);
+            margin-bottom: 1rem;
+        }
+        
+        .success-message {
+            color: var(--success-color);
+            margin-bottom: 1rem;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+    </style>
+</body>
+</html>

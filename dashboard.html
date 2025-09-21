@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>域名分发系统 - 控制面板</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.2.31/dist/vue.global.prod.js"></script>
+</head>
+<body>
+    <div id="dashboard">
+        <header>
+            <div class="container">
+                <div class="logo">
+                    <h1>域名分发系统</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html">首页</a></li>
+                        <li><a href="#" class="active">我的域名</a></li>
+                        <li><a href="#" @click="logout" class="btn-primary">退出登录</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <section class="dashboard">
+            <div class="container">
+                <div class="dashboard-header">
+                    <h2>欢迎回来，{{ user.username }}</h2>
+                    <button class="btn-primary" @click="showAddDomainModal">添加新域名</button>
+                </div>
+
+                <div class="dashboard-card" v-if="domains.length === 0">
+                    <p>您还没有任何域名。点击"添加新域名"按钮开始创建。</p>
+                </div>
+
+                <div class="dashboard-card" v-else>
+                    <h3>我的域名</h3>
+                    <div class="domain-info" v-for="domain in domains" :key="domain.id">
+                        <div class="domain-name">
+                            <h4>{{ domain.name }}.freedom8964.com</h4>
+                            <p>创建于: {{ formatDate(domain.createdAt) }}</p>
+                        </div>
+                        <div class="domain-actions">
+                            <button class="btn-secondary" @click="showEditDomainModal(domain)">编辑</button>
+                            <button class="btn-secondary btn-danger" @click="confirmDeleteDomain(domain)">删除</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="container">
+                <p>&copy; 2023 域名分发系统. 保留所有权利.</p>
+            </div>
+        </footer>
+
+        <!-- 添加域名模态框 -->
+        <div class="modal" v-if="modalVisible">
+            <div class="modal-content">
+                <span class="close" @click="closeModal">&times;</span>
+                
+                <!-- 添加域名表单 -->
+                <div v-if="modalType === 'addDomain'">
+                    <h2>添加新域名</h2>
+                    <form @submit.prevent="addDomain">
+                        <div class="form-group">
+                            <label for="domainName">域名前缀</label>
+                            <div style="display: flex; align-items: center;">
+                                <input type="text" id="domainName" v-model="domainForm.name" required>
+                                <span style="margin-left: 8px;">.freedom8964.com</span>
+                            </div>
+                            <small v-if="domainNameError" style="color: var(--error-color);">{{ domainNameError }}</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="domainTarget">目标URL</label>
+                            <input type="url" id="domainTarget" v-model="domainForm.target" required placeholder="https://your-target-site.com">
+                        </div>
+                        <button type="submit" class="btn-primary">添加域名</button>
+                    </form>
+                </div>
+                
+                <!-- 编辑域名表单 -->
+                <div v-if="modalType === 'editDomain'">
+                    <h2>编辑域名</h2>
+                    <form @submit.prevent="updateDomain">
+                        <div class="form-group">
+                            <label for="editDomainName">域名前缀</label>
+                            <div style="display: flex; align-items: center;">
+                                <input type="text" id="editDomainName" v-model="domainForm.name" required>
+                                <span style="margin-left: 8px;">.freedom8964.com</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="editDomainTarget">目标URL</label>
+                            <input type="url" id="editDomainTarget" v-model="domainForm.target" required>
+                        </div>
+                        <button type="submit" class="btn-primary">更新域名</button>
+                    </form>
+                </div>
+                
+                <!-- 删除确认 -->
+                <div v-if="modalType === 'deleteDomain'">
+                    <h2>确认删除</h2>
+                    <p>您确定要删除域名 <strong>{{ selectedDomain.name }}.freedom8964.com</strong> 吗？此操作无法撤销。</p>
+                    <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem;">
+                        <button class="btn-secondary" @click="closeModal">取消</button>
+                        <button class="btn-secondary btn-danger" @click="deleteDomain">删除</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

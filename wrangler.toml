@@ -1,0 +1,30 @@
+name = "domain-distribution-system"
+compatibility_date = "2023-01-01"
+
+# 配置Cloudflare Pages
+[site]
+bucket = "./"
+entry-point = "functions"
+
+# 配置KV命名空间
+kv_namespaces = [
+  { binding = "USERS", id = "YOUR_KV_NAMESPACE_ID_FOR_USERS" },
+  { binding = "DOMAINS", id = "YOUR_KV_NAMESPACE_ID_FOR_DOMAINS" },
+  { binding = "TOKENS", id = "YOUR_KV_NAMESPACE_ID_FOR_TOKENS" }
+]
+
+# 配置环境变量
+[vars]
+DOMAIN_NAME = "freedom8964.com"
+EMAIL_TOKEN_SECRET = "your-secret-key-for-email-tokens"
+RESEND_API_KEY = "your-resend-api-key-here"
+FROM_EMAIL = "noreply@freedom8964.com"
+
+# 配置路由
+[[routes]]
+pattern = "/api/*"
+script = "api/index.js"
+
+[[routes]]
+pattern = "*"
+script = "routes/index.js"

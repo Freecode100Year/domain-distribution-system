@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>域名分发系统 - 首页</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.2.31/dist/vue.global.prod.js"></script>
+</head>
+<body>
+    <div id="app">
+        <header>
+            <div class="container">
+                <div class="logo">
+                    <h1>域名分发系统</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active">首页</a></li>
+                        <li><a href="#features">功能</a></li>
+                        <li><a href="#" @click="showLogin">登录</a></li>
+                        <li><a href="#" @click="showRegister" class="btn-primary">注册</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h2>快速获取您的专属二级域名</h2>
+                    <p>简单几步，即可拥有您的个性化网络空间</p>
+                    <button class="btn-primary" @click="showRegister">立即开始</button>
+                </div>
+                <div class="hero-image">
+                    <img src="img/hero-image.svg" alt="域名分发系统示意图">
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="features">
+            <div class="container">
+                <h2 class="section-title">我们的优势</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        </div>
+                        <h3>安全可靠</h3>
+                        <p>基于Cloudflare强大的基础设施，提供安全稳定的服务</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        </div>
+                        <h3>快速部署</h3>
+                        <p>注册即用，无需复杂配置，几分钟内完成域名分配</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        </div>
+                        <h3>简单易用</h3>
+                        <p>用户友好的界面，轻松管理您的域名和设置</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="how-it-works">
+            <div class="container">
+                <h2 class="section-title">如何使用</h2>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <h3>注册账户</h3>
+                        <p>填写用户名和邮箱，创建您的账户</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <h3>验证邮箱</h3>
+                        <p>通过邮箱接收验证链接并设置密码</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <h3>获取域名</h3>
+                        <p>登录后即可获取并管理您的freedom8964.com二级域名</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="container">
+                <p>&copy; 2023 域名分发系统. 保留所有权利.</p>
+            </div>
+        </footer>
+
+        <!-- 模态框 -->
+        <div class="modal" v-if="modalVisible">
+            <div class="modal-content">
+                <span class="close" @click="closeModal">&times;</span>
+                
+                <!-- 注册表单 -->
+                <div v-if="modalType === 'register'">
+                    <h2>注册账户</h2>
+                    <form @submit.prevent="register">
+                        <div class="form-group">
+                            <label for="username">用户名</label>
+                            <input type="text" id="username" v-model="registerForm.username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">邮箱</label>
+                            <input type="email" id="email" v-model="registerForm.email" required>
+                        </div>
+                        <button type="submit" class="btn-primary">注册</button>
+                    </form>
+                    <p class="form-footer">已有账户? <a href="#" @click="showLogin">登录</a></p>
+                </div>
+                
+                <!-- 登录表单 -->
+                <div v-if="modalType === 'login'">
+                    <h2>账户登录</h2>
+                    <form @submit.prevent="login">
+                        <div class="form-group">
+                            <label for="login-email">邮箱</label>
+                            <input type="email" id="login-email" v-model="loginForm.email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">密码</label>
+                            <input type="password" id="login-password" v-model="loginForm.password" required>
+                        </div>
+                        <button type="submit" class="btn-primary">登录</button>
+                    </form>
+                    <p class="form-footer">没有账户? <a href="#" @click="showRegister">注册</a></p>
+                </div>
+                
+                <!-- 注册成功提示 -->
+                <div v-if="modalType === 'registerSuccess'">
+                    <h2>注册成功!</h2>
+                    <p>我们已向您的邮箱发送了一封验证邮件，请查收并点击邮件中的链接完成账户设置。</p>
+                    <button class="btn-primary" @click="closeModal">确定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
